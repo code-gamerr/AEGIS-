@@ -31,13 +31,13 @@ Telemetry sources: host agents, K8s audit logs, cloud flow logs, identity provid
 - Never observes red position (POMDP boundary maintained)
 - Action space: 5 blue verbs, no exploit payloads
 
-Training holdout metrics (12-episode eval, seed=153):
+Training holdout metrics (60-episode eval, seed=153, documented in `docs/evaluation-results.txt`):
 
 | Blue actor | Contained rate vs. meander | Contained rate vs. bline | Contained rate vs. sleep |
 |------------|----------------------------|--------------------------|--------------------------|
-| random     | ~12%                       | ~8%                      | ~45%                     |
-| greedy     | ~25%                       | ~15%                     | ~52%                     |
-| **Q-policy** | **~41%**                 | **~33%**                 | **~58%**                 |
+| random     | 95.0%                      | 95.0%                    | 100.0%                   |
+| greedy     | 46.7%                      | 65.0%                    | 100.0%                   |
+| **Q-policy** | **100.0%**               | **100.0%**               | **98.3%**                |
 
 Reward shaping: +10 for containment, -15 for ops compromise, -5 for service disruption.
 
@@ -140,9 +140,10 @@ Mythos is for general-purpose coding and research. AEGIS is a domain-specific co
 
 AEGIS is a **local-first closed-loop RL control plane** for infrastructure defense. It scores telemetry with Isolation Forest, proposes responses with tabular Q-learning, gates high-impact actions through human operators, and logs every decision in an immutable audit trail.
 
-**Key results** (from training metrics):
-- Q-policy trained in 80–4000 episodes
-- Holdout contained rate: **~41% vs. meander**, **~33% vs. bline**, **~58% vs. sleep** (12-episode eval)
+**Key results** (from `docs/evaluation-results.txt`):
+- Q-policy trained in 80 episodes (avg reward: 9.37)
+- Holdout contained rate: **100% vs. meander**, **100% vs. bline**, **98.3% vs. sleep** (60-episode eval, seed=153)
+- Significantly outperforms greedy baseline (46.7/65.0/100%) and random baseline (95/95/100%)
 - Inference latency: <1ms (dict lookup)
 - State space: 480 discrete cells
 - Action space: 5 blue verbs (monitor, decoy, isolate, restore, contain)

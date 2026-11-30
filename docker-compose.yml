@@ -9,9 +9,9 @@ services:
       AEGIS_DATA: /data
       AEGIS_DB: /data/aegis.db
       AEGIS_BOOTSTRAP_EPISODES: "0"
-      AEGIS_ADMIN_PASSWORD: ${AEGIS_ADMIN_PASSWORD:-changeme-admin}
-      AEGIS_OPERATOR_PASSWORD: ${AEGIS_OPERATOR_PASSWORD:-changeme-operator}
-      AEGIS_ANALYST_PASSWORD: ${AEGIS_ANALYST_PASSWORD:-changeme-analyst}
+      AEGIS_ADMIN_PASSWORD: ${AEGIS_ADMIN_PASSWORD:?AEGIS_ADMIN_PASSWORD must be set in .env}
+      AEGIS_OPERATOR_PASSWORD: ${AEGIS_OPERATOR_PASSWORD:?AEGIS_OPERATOR_PASSWORD must be set in .env}
+      AEGIS_ANALYST_PASSWORD: ${AEGIS_ANALYST_PASSWORD:?AEGIS_ANALYST_PASSWORD must be set in .env}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
       interval: 15s
