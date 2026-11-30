@@ -11,8 +11,7 @@ __pycache__/
 .coverage
 htmlcov/
 dist/
-build/
-docs/ 
+build/ 
 
 # Node / Vite
 node_modules/

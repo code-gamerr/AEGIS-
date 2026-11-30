@@ -20,9 +20,19 @@ print("dataset files", sorted(p.name for p in incoming.glob("*")) if incoming.ex
 if incoming.exists():
     for archive in incoming.iterdir():
         if archive.suffix == ".zip":
-            zipfile.ZipFile(archive).extractall(dest)
+            with zipfile.ZipFile(archive) as zf:
+                for member in zf.namelist():
+                    if member.startswith("/") or ".." in member:
+                        raise ValueError(f"Unsafe archive member: {member}")
+                zf.extractall(dest)
         elif archive.suffix in {".tar", ".tgz"} or archive.name.endswith(".tar.gz"):
-            tarfile.open(archive).extractall(dest)
+            with tarfile.open(archive) as tf:
+                for member in tf.getmembers():
+                    if member.name.startswith("/") or ".." in member.name:
+                        raise ValueError(f"Unsafe archive member: {member.name}")
+                    if member.islnk() or member.issym():
+                        raise ValueError(f"Unsafe archive member (symlink): {member.name}")
+                tf.extractall(dest, filter="data")
 
 hits = list(Path("/kaggle").rglob("train_job.py"))
 print("train_job hits", [str(h) for h in hits])

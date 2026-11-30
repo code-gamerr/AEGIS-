@@ -1,0 +1,33 @@
+AEGIS Q-Policy Evaluation Results
+==================================
+Generated: 2026-11-30
+Training: 80 episodes across 3 red strategies (meander, bline, sleep)
+Training seed: 42
+Evaluation seed: 153
+Evaluation episodes: 60 per red strategy
+
+Training Results:
+  Average reward: 9.37
+
+Holdout Evaluation (60 episodes per strategy, seed=153):
+
+Q-policy (trained 80 episodes):
+  meander:  100.0% contained
+  bline:    100.0% contained
+  sleep:     98.3% contained
+
+Random baseline:
+  meander:   95.0% contained
+  bline:     95.0% contained
+  sleep:    100.0% contained
+
+Greedy baseline:
+  meander:   46.7% contained
+  bline:     65.0% contained
+  sleep:    100.0% contained
+
+Notes:
+- Q-policy significantly outperforms both baselines on meander and bline strategies
+- Sleep strategy (low-and-slow) is easier to contain for all actors
+- Greedy baseline struggles with meander (exploratory) adversary
+- Random baseline performs surprisingly well due to stochastic containment

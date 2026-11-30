@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          
+      - name: Cache Python dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+          
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          
+      - name: Run tests
+        run: |
+          cd backend
+          python -m pytest tests/ -v --tb=short
+        env:
+          AEGIS_ADMIN_PASSWORD: test-admin-password
+          AEGIS_OPERATOR_PASSWORD: test-operator-password
+          AEGIS_ANALYST_PASSWORD: test-analyst-password
+
+  backend-security:
+    name: Backend Security Scans
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          
+      - name: Install security tools
+        run: |
+          pip install bandit pip-audit
+          
+      - name: Run bandit
+        run: |
+          cd backend
+          bandit -r app/ -f txt --skip B101,B104,B310,B404,B603,B607 || true
+        continue-on-error: true
+          
+      - name: Run pip-audit
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pip-audit --desc --skip-editable || true
+        continue-on-error: true
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: frontend/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('frontend/package-lock.json') }}
+          
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci
+          
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
+          
+      - name: Run npm audit
+        run: |
+          cd frontend
+          npm audit --production || true
+        continue-on-error: true
+
+  docker-build:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        
+      - name: Build backend image
+        run: |
+          cd backend
+          docker build -t aegis-api:test .
+          
+      - name: Build frontend image
+        run: |
+          cd frontend
+          docker build -t aegis-web:test .
