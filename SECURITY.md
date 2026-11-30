@@ -60,10 +60,15 @@ The following security warnings from static analysis tools are **acceptable** an
    - Status: Accepted (optional feature, requires GCS authentication)
 
 ### Transitive Dependency Vulnerabilities
-Run `pip-audit` regularly to check for vulnerabilities in dependencies. As of project audit:
-- Core dependencies (fastapi, uvicorn, sqlalchemy, scikit-learn) have no critical vulnerabilities
-- Some transitive dependencies (ansible-core, cryptography, httplib2) have advisories but are not directly used by AEGIS runtime
-- Monitor and upgrade dependencies regularly
+Run `pip-audit` regularly to check for vulnerabilities in dependencies. As of latest audit:
+- **Core runtime dependencies upgraded** to patched versions:
+  - fastapi 0.165.0, uvicorn 0.55.0, starlette 1.10.0, cryptography 50.0.2
+- **System packages** (ansible, ansible-core, dnspython, httplib2) are present in development environments but:
+  - Not in `requirements.txt` (not AEGIS dependencies)
+  - Not imported or used by AEGIS runtime code
+  - Cannot be removed (system-managed via apt/debian)
+  - Do not affect production containers when built from requirements.txt
+- Monitor and upgrade dependencies regularly with `pip install --upgrade -r requirements.txt`
 
 ## Reporting a Vulnerability
 
