@@ -104,10 +104,20 @@ def require_role(*roles: str):
 
 def seed(db: Session) -> None:
     if db.scalar(select(func.count(User.id))) == 0:
+        admin_pw = os.environ.get("AEGIS_ADMIN_PASSWORD")
+        operator_pw = os.environ.get("AEGIS_OPERATOR_PASSWORD")
+        analyst_pw = os.environ.get("AEGIS_ANALYST_PASSWORD")
+        
+        if not all([admin_pw, operator_pw, analyst_pw]):
+            raise RuntimeError(
+                "Demo credentials not configured. Set AEGIS_ADMIN_PASSWORD, "
+                "AEGIS_OPERATOR_PASSWORD, and AEGIS_ANALYST_PASSWORD environment variables."
+            )
+        
         demo = [
-            ("admin", "aegis-admin", "admin"),
-            ("operator", "aegis-ops", "operator"),
-            ("analyst", "aegis-view", "analyst"),
+            ("admin", admin_pw, "admin"),
+            ("operator", operator_pw, "operator"),
+            ("analyst", analyst_pw, "analyst"),
         ]
         for name, pw, role in demo:
             db.add(User(username=name, password_hash=hash_pw(pw), role=role))

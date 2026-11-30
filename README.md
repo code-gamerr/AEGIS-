@@ -8,7 +8,7 @@ Local-first control plane at the intersection of **AI/ML**, **infrastructure**, 
 
 CNAPP and AI-SOC products (Wiz, XSIAM, Securffity Copilot) detect and copilot. Research gyms (CybORG / CAGE) train RL defenders but do not ship as an operator console. AEGIS is the missing local loop: detect → recommend → approve → audit, with a kill switch.
 
-Longer research note (what we built, why now, which past incidents the loop is answering): [docs/AEGIS-RESEARCH-BRIEF.md](docs/AEGIS-RESEARCH-BRIEF.md).
+Longer research note (what we built, why now, which past incidents the loop is answering): read it in the console at `/brief` or [docs/AEGIS-RESEARCH-BRIEF.md](docs/AEGIS-RESEARCH-BRIEF.md).
 
 ## Stack
 
@@ -16,28 +16,43 @@ Longer research note (what we built, why now, which past incidents the loop is a
 - Console: React 19, Vite, Tailwind v4
 - Run: two processes, or `docker compose up`
 
-## Demo logins
+## Configuration
 
-| user | password | role |
+Copy `.env.example` to `.env` and set secure passwords:
+
+```bash
+cp .env.example .env
+# Edit .env with your secure passwords
+```
+
+Demo user roles:
+
+| user | role | permissions |
 |---|---|---|
-| admin | aegis-admin | train policy, governance |
-| operator | aegis-ops | ingest, respond, range |
-| analyst | aegis-view | read only |
+| admin | admin | train policy, governance |
+| operator | operator | ingest, respond, range |
+| analyst | analyst | read only |
 
 ## Run locally
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\pip install -r backend\requirements.txt
-.\.venv\Scripts\python -m pytest backend\tests
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
+python3 -m pytest backend/tests
+
+# Set required environment variables
+export AEGIS_ADMIN_PASSWORD="your-secure-admin-password"
+export AEGIS_OPERATOR_PASSWORD="your-secure-operator-password"
+export AEGIS_ANALYST_PASSWORD="your-secure-analyst-password"
+
 cd backend
-$env:PYTHONPATH = "."
-..\..\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+python3 -m uvicorn app.main:app --reload --port 8000
 ```
 
 In a second terminal:
 
-```powershell
+```bash
 cd frontend
 npm install
 npm run dev
@@ -47,11 +62,15 @@ Open http://localhost:5173
 
 ## Docker
 
-```powershell
+Set credentials in `.env` or via environment variables, then:
+
+```bash
 docker compose up --build
 ```
 
 Console on http://localhost:8080 — API on http://localhost:8000/api/health
+
+**Important:** Set `AEGIS_ADMIN_PASSWORD`, `AEGIS_OPERATOR_PASSWORD`, and `AEGIS_ANALYST_PASSWORD` in your `.env` file or docker-compose.yml before starting.
 
 Compose sets `AEGIS_BOOTSTRAP_EPISODES` to `0` (API default is 80) so the healthcheck is not blocked by RL train; operators train or import a policy.
 
